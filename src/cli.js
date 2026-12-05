@@ -55,9 +55,11 @@ if (args.check) {
   for (const s of poller.fleet.snapshots) {
     const own = poller.fleet.problems.filter((p) => p.instance === s.instance);
     const state = worstSeverity(own);
-    const detail = s.reachable
-      ? `Frigate ${s.version ?? '?'}, ${(s.cameras ?? []).filter((c) => c.enabled).length} cameras`
-      : `no data: ${s.error}`;
+    const cameras = s.cameras ?? [];
+    const on = cameras.filter((c) => c.enabled).length;
+    // "0 cameras" on a healthy line would hide that every camera is switched off.
+    const count = on === cameras.length ? `${on} camera${on === 1 ? '' : 's'}` : `${on} of ${cameras.length} cameras switched on`;
+    const detail = s.reachable ? `Frigate ${s.version ?? '?'}, ${count}` : `no data: ${s.error}`;
     console.log(`${state === 'ok' ? 'OK      ' : state === 'warning' ? 'WARNING ' : 'PROBLEM '} ${s.instance.padEnd(20)} ${detail}`);
     for (const p of own) if (s.reachable) console.log(`         - ${p.summary}`);
   }

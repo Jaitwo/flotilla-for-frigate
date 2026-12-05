@@ -62,6 +62,14 @@ FLOOR1_PASSWORD=... npm start
 
 Open http://127.0.0.1:8380/ for the dashboard.
 
+To try a one-off check without cloning anything:
+
+```console
+npx --yes https://github.com/Jaitwo/flotilla-for-frigate/archive/refs/heads/main.tar.gz --check --config ./config.yml
+```
+
+On Windows PowerShell with script execution disabled, use `npx.cmd` instead of `npx`.
+
 With Docker:
 
 ```console

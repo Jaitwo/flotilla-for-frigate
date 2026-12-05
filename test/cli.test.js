@@ -28,6 +28,24 @@ test('--check prints each instance and exits 0 when all are healthy', async (t) 
   assert.ok(!(result.stdout + result.stderr).includes('pw-from-env'));
 });
 
+test('--check says how many cameras are switched off, so a quiet instance is not mistaken for an empty one', async (t) => {
+  const off = await mockFrigate({ config: { cameras: { hall_a: { enabled: false }, hall_b: { enabled: true } } } });
+  const one = await mockFrigate({ config: { cameras: { hall_a: { enabled: true } } }, stats: () => {
+    const s = stats();
+    delete s.cameras.hall_b;
+    return s;
+  } });
+  t.after(off.close);
+  t.after(one.close);
+  const result = await run(['--check', '-c', configFile(`instances:
+  - { name: a, url: "${off.url}" }
+  - { name: b, url: "${one.url}" }
+`)]);
+  assert.equal(result.code, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^OK\s+a\s+Frigate \S+, 1 of 2 cameras switched on$/m);
+  assert.match(result.stdout, /^OK\s+b\s+Frigate \S+, 1 camera$/m);
+});
+
 test('--check exits 2 on a critical problem and 1 on warnings only, listing them', async (t) => {
   const down = stats();
   down.cameras.hall_a.camera_fps = 0;
