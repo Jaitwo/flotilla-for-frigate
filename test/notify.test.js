@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sendNotices } from '../src/notify.js';
 
-const critical = { kind: 'opened', key: 'a', instance: 'floor-1', severity: 'critical', summary: 'floor-1 does not answer', since: 0 };
+const critical = { kind: 'opened', key: 'a', instance: 'floor-1', severity: 'critical', summary: 'floor-1 cannot be read', since: 0 };
 const warning = { kind: 'opened', key: 'b', instance: 'floor-1', severity: 'warning', summary: 'floor-1: /rec is 86% full', since: 0 };
 const ok = { ok: true, status: 200 };
 
@@ -30,7 +30,7 @@ test('each channel gets one message with every notice, in its own format', async
   const telegram = JSON.parse(calls[0].init.body);
   assert.equal(calls[0].url, 'https://api.telegram.org/botSECRET/sendMessage');
   assert.equal(telegram.chat_id, '42');
-  assert.equal(telegram.text, 'PROBLEM: floor-1 does not answer\nPROBLEM: floor-1: /rec is 86% full');
+  assert.equal(telegram.text, 'PROBLEM: floor-1 cannot be read\nPROBLEM: floor-1: /rec is 86% full');
 
   assert.equal(calls[1].init.body, telegram.text);
   assert.equal(calls[1].init.headers.priority, 'high');
@@ -46,7 +46,7 @@ test('a critical-only channel skips warnings, and is not called when nothing is 
   await sendNotices(channels, [warning], 0, { fetch, log: () => {} });
   assert.equal(calls.length, 0);
   await sendNotices(channels, [critical, warning], 0, { fetch, log: () => {} });
-  assert.equal(calls[0].init.body, 'PROBLEM: floor-1 does not answer');
+  assert.equal(calls[0].init.body, 'PROBLEM: floor-1 cannot be read');
 });
 
 test('a failing channel is reported without its secret and does not stop the rest', async () => {
@@ -69,5 +69,5 @@ test('a resolved notice is not sent as high priority', async () => {
   await sendNotices([{ type: 'ntfy', only: 'all', url: 'https://ntfy.example/fleet' }],
     [{ ...critical, kind: 'resolved' }], 5 * 60_000, { fetch, log: () => {} });
   assert.equal(calls[0].init.headers.priority, 'default');
-  assert.equal(calls[0].init.body, 'RESOLVED: floor-1 does not answer (5 min)');
+  assert.equal(calls[0].init.body, 'RESOLVED: floor-1 cannot be read (5 min)');
 });

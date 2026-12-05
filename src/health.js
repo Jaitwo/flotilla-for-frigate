@@ -62,7 +62,8 @@ export function problemsOf(snapshot, thresholds = {}) {
       key: `${instance}/unreachable`,
       severity: 'critical',
       instance,
-      summary: `${instance} does not answer${snapshot.error ? `: ${snapshot.error}` : ''}`,
+      // "Cannot be read" covers both a machine that is down and one that refuses the login.
+      summary: `${instance} cannot be read${snapshot.error ? `: ${snapshot.error}` : ''}`,
     });
     // Nothing else is known about an instance that did not answer.
     return problems;

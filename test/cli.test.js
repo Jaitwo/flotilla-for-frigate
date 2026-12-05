@@ -41,7 +41,7 @@ test('--check exits 2 on a critical problem and 1 on warnings only, listing them
   assert.equal(critical.code, 2);
   assert.match(critical.stdout, /^PROBLEM\s+a\s/m);
   assert.match(critical.stdout, /- a: camera "hall_a" is sending no video \(0 fps\)/);
-  assert.match(critical.stdout, /^PROBLEM\s+gone\s+not answering: /m);
+  assert.match(critical.stdout, /^PROBLEM\s+gone\s+no data: /m);
   const warning = await run(['--check', '-c', configFile(`instances:\n  - { name: b, url: "${b.url}" }\n`)]);
   assert.equal(warning.code, 1);
   assert.match(warning.stdout, /^WARNING\s+b\s/m);

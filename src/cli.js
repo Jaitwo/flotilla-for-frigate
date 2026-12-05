@@ -57,7 +57,7 @@ if (args.check) {
     const state = worstSeverity(own);
     const detail = s.reachable
       ? `Frigate ${s.version ?? '?'}, ${(s.cameras ?? []).filter((c) => c.enabled).length} cameras`
-      : `not answering: ${s.error}`;
+      : `no data: ${s.error}`;
     console.log(`${state === 'ok' ? 'OK      ' : state === 'warning' ? 'WARNING ' : 'PROBLEM '} ${s.instance.padEnd(20)} ${detail}`);
     for (const p of own) if (s.reachable) console.log(`         - ${p.summary}`);
   }

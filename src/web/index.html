@@ -105,7 +105,7 @@
     const meta = i.reachable
       ? [i.version ? 'Frigate ' + i.version : 'version unknown', i.update_available ? 'update available: ' + i.update_available : null,
          i.uptime_seconds != null ? 'up ' + ago(i.uptime_seconds * 1000) : null].filter(Boolean).join(' · ')
-      : 'Not answering' + (i.error ? ': ' + i.error : '');
+      : 'No data' + (i.error ? ': ' + i.error : '');
     const cams = i.cameras.length ? [el('div', { class: 'label', text: 'Cameras' }), el('div', { class: 'cams' }, i.cameras.map((c) =>
       el('span', { class: 'cam' + (c.down ? ' down' : c.unstable ? ' shaky' : '') + (c.enabled ? '' : ' off'),
         title: c.enabled ? (c.down ? 'No video' : c.unstable ? 'Unstable connection' : 'Receiving video') : 'Disabled in Frigate' },

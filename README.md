@@ -11,7 +11,7 @@ PROBLEM  floor-2              Frigate 0.18.3, 6 cameras
          - floor-2: camera "hall_c" is sending no video (0 fps)
 WARNING  lobby            Frigate 0.18.3, 2 cameras
          - lobby: /media/frigate/recordings is 88% full
-PROBLEM  floor-3              not answering: timed out after 10 s
+PROBLEM  floor-3              no data: timed out after 10 s
 ```
 
 An independent project. Not affiliated with, endorsed by or supported by Frigate, Inc.
@@ -22,7 +22,7 @@ Flotilla polls each instance's statistics over HTTP and tells you when:
 
 | Problem | Level |
 |---|---|
-| An instance does not answer | critical |
+| An instance cannot be read: it is down, unreachable, or refuses the login | critical |
 | An instance answers but its statistics have stopped updating (Frigate is hung) | critical |
 | A camera is sending no video | critical |
 | A detector has been stuck on one frame | critical |
