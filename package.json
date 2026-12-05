@@ -1,0 +1,17 @@
+{
+  "name": "flotilla-for-frigate",
+  "version": "0.1.0",
+  "description": "Flotilla for Frigate: one health view and one set of alerts for several Frigate NVR instances, without Home Assistant. Not affiliated with Frigate.",
+  "keywords": ["frigate", "nvr", "monitoring", "alerts", "multi-instance", "self-hosted", "cctv"],
+  "license": "MIT",
+  "author": "Jaitwo (https://github.com/Jaitwo)",
+  "type": "module",
+  "bin": { "flotilla": "src/cli.js" },
+  "files": ["src", "config.example.yml", "LICENSE"],
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "yaml": "^2.6.0" }
+}

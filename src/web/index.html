@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flotilla</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f3f5f7; --card: #ffffff; --line: #d9dee5; --text: #18202b; --muted: #5a6676;
+    --ok: #2f7d4f; --warn: #a66a00; --crit: #b3261e; --okbg: #e3f1e8; --warnbg: #fbefd6; --critbg: #fbe4e2; --off: #8a94a3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151c; --card: #18202a; --line: #2a3542; --text: #e7ecf2; --muted: #9aa7b6;
+      --ok: #6fca92; --warn: #e8b04a; --crit: #ff8a80; --okbg: #17301f; --warnbg: #3a2c0c; --critbg: #401a17; --off: #6b7786;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 20px 20px 8px; max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 20px 40px; }
+  .banner { border-radius: 10px; padding: 12px 14px; margin: 8px 0 16px; border: 1px solid var(--line); background: var(--card); }
+  .banner.ok { background: var(--okbg); border-color: transparent; color: var(--ok); font-weight: 600; }
+  .banner h2 { font-size: 14px; margin: 0 0 6px; }
+  .banner ul { margin: 0; padding: 0; list-style: none; }
+  .banner li { padding: 4px 0; display: flex; gap: 8px; align-items: baseline; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; border-top: 4px solid var(--ok); }
+  .card.warning { border-top-color: var(--warn); }
+  .card.critical { border-top-color: var(--crit); }
+  .card h3 { margin: 0; font-size: 16px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .card h3 a { color: inherit; text-decoration: none; }
+  .card h3 a:hover, .card h3 a:focus-visible { text-decoration: underline; }
+  .pill { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .pill.ok { background: var(--okbg); color: var(--ok); }
+  .pill.warning { background: var(--warnbg); color: var(--warn); }
+  .pill.critical { background: var(--critbg); color: var(--crit); }
+  .meta { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+  .cams { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cam { font-size: 13px; padding: 3px 9px; border-radius: 8px; border: 1px solid var(--line); display: inline-flex; gap: 6px; align-items: center; }
+  .cam .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+  .cam.down { border-color: var(--crit); background: var(--critbg); }
+  .cam.down .dot { background: var(--crit); }
+  .cam.shaky { border-color: var(--warn); background: var(--warnbg); }
+  .cam.shaky .dot { background: var(--warn); }
+  .review { font-size: 13px; padding: 6px 10px; border-radius: 8px; background: var(--warnbg); color: var(--text); margin-bottom: 4px; }
+  .review a { color: inherit; }
+  .cam.off { color: var(--muted); }
+  .cam.off .dot { background: var(--off); }
+  .cam small { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--ok); }
+  .bar.warning i { background: var(--warn); }
+  .bar.critical i { background: var(--crit); }
+  .disk { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 13px; margin-bottom: 6px; }
+  .disk .bar { grid-column: 1 / -1; }
+  .disk code, .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+  .probs { margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  .probs li { padding: 3px 0; }
+  .sev { font-weight: 700; }
+  .sev.critical { color: var(--crit); }
+  .sev.warning { color: var(--warn); }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+  footer { max-width: 1200px; margin: 0 auto; padding: 0 20px 30px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flotilla <span class="sub">for Frigate</span></h1>
+  <span class="sub" id="status" role="status">Loading…</span>
+</header>
+<main>
+  <div id="banner"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Health figures only. No video or images pass through this page. An independent project, not affiliated with Frigate. <a href="/api/fleet">JSON</a> · <a href="/metrics">Metrics</a></footer>
+<script>
+  const el = (tag, attrs = {}, ...children) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') node.className = v; else if (k === 'text') node.textContent = v; else node.setAttribute(k, v);
+    }
+    for (const child of children.flat(Infinity)) if (child != null) node.append(child);
+    return node;
+  };
+  const ago = (ms) => {
+    const s = Math.max(0, Math.round(ms / 1000));
+    if (s < 90) return s + ' s';
+    const m = Math.round(s / 60);
+    if (m < 90) return m + ' min';
+    const h = Math.floor(m / 60);
+    return h < 48 ? h + ' h ' + (m % 60) + ' min' : Math.floor(h / 24) + ' d ' + (h % 24) + ' h';
+  };
+  const WORD = { ok: 'OK', warning: 'Warning', critical: 'Problem' };
+  const fps = (n) => (n == null ? '–' : (Math.round(n * 10) / 10) + ' fps');
+  const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);
+
+  function card(i) {
+    const title = safeUrl(i.url) ? el('a', { href: i.url, target: '_blank', rel: 'noopener noreferrer', text: i.name }) : document.createTextNode(i.name);
+    const meta = i.reachable
+      ? [i.version ? 'Frigate ' + i.version : 'version unknown', i.update_available ? 'update available: ' + i.update_available : null,
+         i.uptime_seconds != null ? 'up ' + ago(i.uptime_seconds * 1000) : null].filter(Boolean).join(' · ')
+      : 'Not answering' + (i.error ? ': ' + i.error : '');
+    const cams = i.cameras.length ? [el('div', { class: 'label', text: 'Cameras' }), el('div', { class: 'cams' }, i.cameras.map((c) =>
+      el('span', { class: 'cam' + (c.down ? ' down' : c.unstable ? ' shaky' : '') + (c.enabled ? '' : ' off'),
+        title: c.enabled ? (c.down ? 'No video' : c.unstable ? 'Unstable connection' : 'Receiving video') : 'Disabled in Frigate' },
+        el('span', { class: 'dot' }), c.name, el('small', { text: c.enabled ? fps(c.camera_fps) : 'off' }))))] : [];
+    const disks = i.storage.length ? [el('div', { class: 'label', text: 'Storage' }), i.storage.map((d) => {
+      const pct = d.used_percent == null ? null : Math.round(d.used_percent);
+      const level = pct == null ? '' : pct >= 95 ? ' critical' : pct >= 85 ? ' warning' : '';
+      return el('div', { class: 'disk' }, el('code', { text: d.path }), el('span', { text: pct == null ? '–' : pct + '%' }),
+        el('div', { class: 'bar' + level }, el('i', { style: 'width:' + Math.min(100, pct ?? 0) + '%' })));
+    })] : [];
+    const det = i.detectors.length ? [el('div', { class: 'label', text: 'Detector' }),
+      el('div', { class: 'mono', text: i.detectors.map((d) => d.name + ' ' + (d.inference_ms == null ? '–' : Math.round(d.inference_ms) + ' ms')).join(' · ') })] : [];
+    const probs = i.problems.length ? el('ul', { class: 'probs' }, i.problems.map((p) =>
+      el('li', {}, el('span', { class: 'sev ' + p.severity, text: p.severity === 'critical' ? 'Problem: ' : 'Warning: ' }), p.summary))) : null;
+    const review = i.unreviewed_alerts ? el('div', { class: 'review' },
+      i.unreviewed_alerts + (i.unreviewed_alerts === 1 ? ' alert' : ' alerts') + ' not reviewed in the last 24 h',
+      safeUrl(i.url) ? [' · ', el('a', { href: i.url.replace(/\/+$/, '') + '/review', target: '_blank', rel: 'noopener noreferrer', text: 'open in Frigate' })] : null) : null;
+    return el('section', { class: 'card ' + i.state }, el('h3', {}, el('span', {}, title), el('span', { class: 'pill ' + i.state, text: WORD[i.state] })),
+      el('div', { class: 'meta', text: meta }), review, cams, det, disks, probs);
+  }
+
+  function render(data) {
+    const banner = document.getElementById('banner');
+    const grid = document.getElementById('grid');
+    const faults = data.open_faults.concat(data.fleet_problems.map((p) => ({ ...p, since: null })));
+    banner.replaceChildren(faults.length
+      ? el('div', { class: 'banner' }, el('h2', { text: faults.length + (faults.length === 1 ? ' thing needs' : ' things need') + ' attention' }),
+          el('ul', {}, faults.map((f) => el('li', {}, el('span', { class: 'sev ' + f.severity, text: f.severity === 'critical' ? 'Problem' : 'Warning' }),
+            el('span', { text: f.summary + (f.since ? ' (for ' + ago(Date.now() - f.since) + ')' : '') })))))
+      : el('div', { class: 'banner ok', text: data.instances.length ? 'All ' + data.instances.length + ' instances are healthy.' : 'Waiting for the first poll…' }));
+    grid.replaceChildren(...(data.instances.length ? data.instances.map(card) : [el('div', { class: 'empty', text: 'No instance has been polled yet.' })]));
+    document.getElementById('status').textContent = data.updated_at
+      ? 'Updated ' + ago(Date.now() - data.updated_at) + ' ago · checks every ' + data.poll_seconds + ' s' : 'Waiting for the first poll…';
+    document.title = (faults.length ? '(' + faults.length + ') ' : '') + 'Flotilla';
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch('/api/fleet', { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      render(await response.json());
+    } catch (e) {
+      document.getElementById('status').textContent = 'Cannot reach Flotilla itself (' + e.message + '). Retrying…';
+    }
+  }
+  refresh();
+  setInterval(refresh, 15000);
+</script>
+</body>
+</html>

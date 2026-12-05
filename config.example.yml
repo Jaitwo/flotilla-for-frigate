@@ -1,0 +1,54 @@
+# Flotilla for Frigate. Copy to config.yml and edit.
+# Secrets are read from the environment: write ${NAME} and set NAME when you start Flotilla.
+
+instances:
+  # Frigate's authenticated port (8971). Create a user with the "viewer" role
+  # for Flotilla in each Frigate: it only ever reads.
+  - name: floor-1
+    url: https://10.0.1.10:8971
+    username: flotilla
+    password: ${FLOOR1_PASSWORD}
+    insecure_tls: true        # accept Frigate's self-signed certificate
+
+  - name: floor-2
+    url: https://10.0.2.10:8971
+    username: flotilla
+    password: ${FLOOR2_PASSWORD}
+    insecure_tls: true
+
+  # Frigate's internal port (5000) has no login. Use it only when that port is
+  # reachable from this machine alone.
+  # - name: lobby
+  #   url: http://10.0.9.15:5000
+
+poll_seconds: 60              # Frigate refreshes its statistics every 15 s
+
+# All optional; these are the defaults.
+thresholds:
+  camera_min_fps: 1           # below this a camera counts as down
+  detector_max_ms: 150        # slower than this the detector is overloaded
+  detector_stuck_seconds: 10
+  storage_warn_percent: 85
+  storage_critical_percent: 95
+  warmup_seconds: 120         # do not judge cameras right after Frigate restarts
+
+alerting:
+  open_after: 2               # polls in a row before a problem is announced
+  resolve_after: 2            # polls in a row before it is announced as resolved
+  remind_every_minutes: 240   # 0 = no reminders
+
+notify:
+  - type: telegram
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: "123456789"
+  # - type: ntfy
+  #   url: https://ntfy.sh/your-private-topic
+  #   only: critical          # skip warnings on this channel
+  # - type: webhook
+  #   url: https://example.org/hooks/flotilla
+
+server:
+  host: 127.0.0.1             # the dashboard has no login: keep it private
+  port: 8380
+
+state_file: data/state.json   # remembers open faults across restarts

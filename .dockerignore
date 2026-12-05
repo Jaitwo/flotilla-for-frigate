@@ -1,0 +1,7 @@
+node_modules
+.git
+data
+config.yml
+test
+*.md
+.github
