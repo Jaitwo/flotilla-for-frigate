@@ -49,7 +49,7 @@ RESOLVED: floor-2: camera "hall_c" is sending no video (0 fps) (5 h 47 min)
 
 ## Quick start
 
-Needs Node.js 20 or later.
+Needs Node.js 22 or later.
 
 ```console
 git clone https://github.com/Jaitwo/flotilla-for-frigate

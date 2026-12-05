@@ -9,7 +9,7 @@ npm install
 npm test
 ```
 
-Node.js 20 or later. There is no build step and one runtime dependency; please keep it that way unless there is a strong reason.
+Node.js 22 or later. There is no build step and one runtime dependency; please keep it that way unless there is a strong reason.
 
 ## How the code is laid out
 
